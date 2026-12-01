@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>VINOM · Échantillons GDD2</title>
+<title>VINOM · Échantillons et défauts</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--blue:#1F4E79;--blue2:#2E75B6;--ink:#1c2530;--muted:#6b7683;--bg:#eef1f5;--card:#fff;--line:#dde3ea;
@@ -21,7 +21,7 @@ header{position:sticky;top:0;z-index:30;background:var(--blue);color:#fff;paddin
 .needsel{border-color:var(--warn);background:#fff8ef}
 .cbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
 .cbox label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px 2px;font-weight:600}
-#comment,#origineAutre{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+#comment,#origineAutre,#defAutre{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px}
 .origine-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .origine-label{font-size:13.5px;color:var(--ink)}
 .btn-link{background:none;border:0;color:var(--blue2);font-size:13px;font-weight:700;cursor:pointer;text-decoration:underline;padding:4px 2px}
@@ -85,7 +85,7 @@ dialog::backdrop{background:rgba(20,30,45,.45)}
 </style>
 </head>
 <body>
-<header><div class="brand"><div><b>VINOM · Échantillons GDD2</b><br><small>Relevé des échantillons prélevés · <span id="ver"></span></small></div></div></header>
+<header><div class="brand"><div><b>VINOM · Échantillons et défauts</b><br><small>Échantillons prélevés, bouteilles bouchonnées ou cassées · <span id="ver"></span></small></div></div></header>
 <div class="wrap">
   <div class="setup">
     <div class="field"><label for="agent">Agent</label><select id="agent"><option value="">— Choisir —</option></select><input id="agentAutre" placeholder="Nom de l'agent…" hidden style="margin-top:6px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px"></div>
@@ -93,18 +93,30 @@ dialog::backdrop{background:rgba(20,30,45,.45)}
   </div>
 
   <div class="cbox">
-    <div class="origine-row">
-      <span class="origine-label">Origine : <b id="origineVal">GDD2</b></span>
-      <button type="button" class="btn-link" id="origineToggle">Hors GDD2 ?</button>
+    <label>Ce relevé concerne</label>
+    <div class="cchips" id="typeOpts">
+      <div class="cchip on" data-t="ECH">Échantillons</div>
+      <div class="cchip" data-t="DEF">Défauts : bouchonné, casse…</div>
     </div>
-    <div class="origine-opts" id="origineOpts" hidden>
+    <div id="defBox" hidden>
+      <label>Nature du défaut *</label>
+      <div class="cchips" id="defOpts">
+        <div class="cchip" data-d="Bouchonné">Bouchonné</div>
+        <div class="cchip" data-d="Casse">Casse</div>
+        <div class="cchip" data-d="Autre">Autre défaut</div>
+      </div>
+      <input id="defAutre" placeholder="Préciser le défaut…" hidden style="margin-bottom:8px">
+    </div>
+    <label>Lieu</label>
+    <div class="cchips origine-opts" id="origineOpts">
       <div class="cchip on" data-o="GDD2">GDD2</div>
-      <div class="cchip" data-o="Enlèvement Transvins">Enlèvement Transvins</div>
+      <div class="cchip" data-o="GDD1">GDD1</div>
+      <div class="cchip" data-o="Transvins">Transvins</div>
       <div class="cchip" data-o="Autre">Autre</div>
-      <input id="origineAutre" placeholder="Préciser l'origine…" hidden>
     </div>
+    <input id="origineAutre" placeholder="Préciser le lieu…" hidden>
     <label style="margin-top:12px">Commentaire (optionnel)</label>
-    <input id="comment" placeholder="Note pour Yasmina : bouteille cassée, précision…">
+    <input id="comment" placeholder="Note pour Yasmina : précision, n° de lot…">
   </div>
 
   <div class="search">
@@ -195,7 +207,7 @@ function masterToRefs(rows, FOURN){
 }
 const AGENTS = [{"code": "ADA", "nom": "AURELIEN DAMELINCOURT"}, {"code": "MON", "nom": "Alexandre MONTCEL"}, {"code": "BBV", "nom": "Benoit BRUMENT"}, {"code": "CAI", "nom": "CAILLE Jérôme"}, {"code": "DAM", "nom": "DAMELINCOURT (Ludovic)"}, {"code": "DUA", "nom": "DURAND ALEXIS"}, {"code": "DUB", "nom": "DURAND BENOIT"}, {"code": "COL", "nom": "David COLLIOT"}, {"code": "GUE", "nom": "GUILLAUME BOUTTIER-GUESNON"}, {"code": "GAT", "nom": "Grégory GATÉ"}, {"code": "JYR", "nom": "JEAN YVES ROMAIN"}, {"code": "CDV", "nom": "Jean-Baptiste Precetti"}, {"code": "LEL", "nom": "LELLA Michele"}, {"code": "JOU", "nom": "Lionel JOUBERT GAILLARD"}, {"code": "MOR", "nom": "MOREAU Stéphane"}, {"code": "MOU", "nom": "MOUTON (Olivier)"}, {"code": "ALL", "nom": "Marie-Laure ALLARD"}, {"code": "PEP", "nom": "PEPIN JULIEN"}, {"code": "PHM", "nom": "Pascal Humeau"}, {"code": "GAI", "nom": "Pierre GAILLAC"}, {"code": "REN", "nom": "RENAULD Joseph"}, {"code": "KER", "nom": "Ronan KERVENNAL"}, {"code": "SCH", "nom": "SCHMIDT Amaury"}, {"code": "TAF", "nom": "TAFFOREAU (Olivier)"}, {"code": "SOU", "nom": "Thomas SOUBIRAN"}];
 const REGION_ORDER = ["Île-de-France", "Jura", "Savoie", "Alsace", "Bordeaux", "Beaujolais", "Bourgogne", "Rhône", "Loire", "Provence-Corse", "Occitanie", "Reste du Monde", "Bulles", "Spiritueux"];
-const BUILD = "2026-10-27";
+const BUILD = "2026-12-01";
 const CONFIG = {
   ENTITE: "VINOM",
   WEBHOOK_URL: "https://echantillons-worker.lecoindalex.workers.dev/submit",
@@ -221,24 +233,32 @@ function rebuildFilters(){
 rebuildFilters();
 $("#mois").value=new Date().toISOString().slice(0,7);
 
-// --- Origine du prélèvement (défaut GDD2) ---
-let origine="GDD2", origBase="GDD2";
-const origineOpts=$("#origineOpts"), origineAutre=$("#origineAutre");
+// --- Type de relevé (échantillons / défauts), nature du défaut, lieu (défaut GDD2) ---
+// Le consolidé mensuel lit ces informations dans le commentaire : « [Défaut : Casse] [Lieu : GDD1] note ».
+let origine="GDD2", origBase="GDD2", typ="ECH", defBase="";
+const origineOpts=$("#origineOpts"), origineAutre=$("#origineAutre"), defAutre=$("#defAutre");
 function effOrigine(){return origBase==="Autre"?(origineAutre.value.trim()||"Autre"):origBase;}
+function effDef(){return defBase==="Autre"?(defAutre.value.trim()||"Autre défaut"):defBase;}
 function refreshOrigine(){
   document.querySelectorAll('.origine-opts .cchip').forEach(c=>c.classList.toggle('on',c.dataset.o===origBase));
-  origineAutre.hidden=(origBase!=="Autre");
-  origine=effOrigine(); $("#origineVal").textContent=origine||"GDD2";
+  document.querySelectorAll('#typeOpts .cchip').forEach(c=>c.classList.toggle('on',c.dataset.t===typ));
+  document.querySelectorAll('#defOpts .cchip').forEach(c=>c.classList.toggle('on',c.dataset.d===defBase));
+  origineAutre.hidden=(origBase!=="Autre"); $("#defBox").hidden=(typ!=="DEF"); defAutre.hidden=(defBase!=="Autre");
+  origine=effOrigine();
+  if(typeof updateTot==="function")updateTot();
 }
-$("#origineToggle").onclick=()=>{origineOpts.hidden=!origineOpts.hidden;};
 document.querySelectorAll('.origine-opts .cchip').forEach(c=>{c.onclick=()=>{origBase=c.dataset.o;refreshOrigine();saveDraft();};});
+document.querySelectorAll('#typeOpts .cchip').forEach(c=>{c.onclick=()=>{typ=c.dataset.t;refreshOrigine();saveDraft();};});
+document.querySelectorAll('#defOpts .cchip').forEach(c=>{c.onclick=()=>{defBase=c.dataset.d;refreshOrigine();saveDraft();};});
 origineAutre.oninput=()=>{refreshOrigine();saveDraft();};
+defAutre.oninput=()=>{refreshOrigine();saveDraft();};
 $("#comment").oninput=()=>saveDraft();
-function getNote(){const com=$("#comment").value.trim();const prt=[];if(origine&&origine!=="GDD2")prt.push(origine);if(com)prt.push(com);return prt.join(" — ");}
+function noteTags(){const t=[];if(typ==="DEF")t.push("[Défaut : "+effDef()+"]");if(typ==="DEF"||origine!=="GDD2")t.push("[Lieu : "+origine+"]");return t;}
+function getNote(){const com=$("#comment").value.trim();return noteTags().concat(com?[com]:[]).join(" ");}
 
 function draftKey(){return "vinom_ech_"+(agentSel.value||"?")+"_"+$("#mois").value;}
-function saveDraft(){try{localStorage.setItem(draftKey(),JSON.stringify({qty,horsTarif,comment:$("#comment").value,origBase,origAutre:origineAutre.value}));}catch(e){}}
-function loadDraft(){try{const d=JSON.parse(localStorage.getItem(draftKey())||"{}");qty=d.qty||{};horsTarif=d.horsTarif||[];$("#comment").value=d.comment||"";origBase=d.origBase||"GDD2";origineAutre.value=d.origAutre||"";if(origBase!=="GDD2")origineOpts.hidden=false;refreshOrigine();if(masterLoaded)reconcileDraft();}catch(e){qty={};horsTarif=[];}}
+function saveDraft(){try{localStorage.setItem(draftKey(),JSON.stringify({qty,horsTarif,comment:$("#comment").value,origBase,origAutre:origineAutre.value,typ,defBase,defAutre:defAutre.value}));}catch(e){}}
+function loadDraft(){try{const d=JSON.parse(localStorage.getItem(draftKey())||"{}");qty=d.qty||{};horsTarif=d.horsTarif||[];$("#comment").value=d.comment||"";origBase=d.origBase==="Enlèvement Transvins"?"Transvins":(d.origBase||"GDD2");origineAutre.value=d.origAutre||"";typ=d.typ||"ECH";defBase=d.defBase||"";defAutre.value=d.defAutre||"";refreshOrigine();if(masterLoaded)reconcileDraft();}catch(e){qty={};horsTarif=[];}}
 
 function matches(r){
   if(colFilter&&r.coul!==colFilter)return false;
@@ -294,14 +314,14 @@ function mk(t,x){const e=document.createElement(t);e.textContent=x;return e;}
 function esc(s){return(s==null?"":String(s)).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function setQ(key,v){v=Math.max(0,v|0);if(v)qty[key]=v;else delete qty[key];saveDraft();render();updateTot();}
 function totals(){const bt=Object.values(qty).reduce((a,b)=>a+b,0)+horsTarif.reduce((a,h)=>a+h.qte,0);return{bt,refs:Object.keys(qty).length+horsTarif.length};}
-function updateTot(){const{bt,refs}=totals();$("#totbt").textContent=bt;$("#totref").textContent=refs;const agentOk=agentSel.value&&(agentSel.value!=="__AUTRE__"||$("#agentAutre").value.trim());$("#validate").disabled=!(bt>0&&agentOk);}
+function updateTot(){const{bt,refs}=totals();$("#totbt").textContent=bt;$("#totref").textContent=refs;const agentOk=agentSel.value&&(agentSel.value!=="__AUTRE__"||$("#agentAutre").value.trim());$("#validate").disabled=!(bt>0&&agentOk&&(typ!=="DEF"||defBase));$("#validate").textContent=typ==="DEF"?(defBase?"Valider les défauts":"Choisir la nature du défaut"):"Valider les échantillons";}
 
 $("#q").oninput=render;regSel.onchange=render;fourSel.onchange=render;
 $("#chips").onclick=e=>{const c=e.target.closest(".chip");if(!c)return;document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));c.classList.add("on");colFilter=c.dataset.c;render();};
 agentSel.onchange=()=>{$("#agentAutre").hidden=(agentSel.value!=="__AUTRE__");loadDraft();render();updateTot();agentSel.classList.remove("needsel");};
 $("#agentAutre").oninput=updateTot;
 $("#mois").onchange=()=>{loadDraft();render();updateTot();};
-$("#reset").onclick=()=>{if(confirm("Vider tout le relevé en cours ?")){qty={};horsTarif=[];$("#comment").value="";origBase="GDD2";origineAutre.value="";origineOpts.hidden=true;refreshOrigine();saveDraft();render();updateTot();}};
+$("#reset").onclick=()=>{if(confirm("Vider tout le relevé en cours ?")){qty={};horsTarif=[];$("#comment").value="";origBase="GDD2";origineAutre.value="";typ="ECH";defBase="";defAutre.value="";refreshOrigine();saveDraft();render();updateTot();}};
 const dlgHT=$("#dlgHT");
 $("#addht").onclick=()=>{$("#ht_des").value="";$("#ht_four").value="";$("#ht_qte").value=1;dlgHT.showModal();};
 $("#ht_cancel").onclick=()=>dlgHT.close();
@@ -313,8 +333,8 @@ function buildLines(agent,mois){
   const com=getNote();
   const lines=[];
   REFERENCES.forEach(r=>{const n=qty[r.key];if(n)lines.push({mois,entite:CONFIG.ENTITE,agent:agent.code,agentNom:agent.nom,region:r.reg,nf:r.nf,four:r.four,code:r.code,
-    article:(r.des+" – "+(r.app||"")+" – "+r.coul+(r.fmt?" "+r.fmt:" 75 cl")).replace(/ –  –/g," –"),coul:r.coul,qte:n,commentaire:com,horsTarif:false});});
-  horsTarif.forEach(h=>lines.push({mois,entite:CONFIG.ENTITE,agent:agent.code,agentNom:agent.nom,region:"",nf:h.nf||"",four:h.four||"(hors tarif)",code:h.code||"",article:h.des,coul:"",qte:h.qte,commentaire:com,horsTarif:true}));
+    article:(r.des+" – "+(r.app||"")+" – "+r.coul+(r.fmt?" "+r.fmt:" 75 cl")).replace(/ –  –/g," –"),coul:r.coul,qte:n,commentaire:com,horsTarif:false,motif:typ==="DEF"?"Défaut":"Échantillon",lieu:origine,defaut:typ==="DEF"?effDef():""});});
+  horsTarif.forEach(h=>lines.push({mois,entite:CONFIG.ENTITE,agent:agent.code,agentNom:agent.nom,region:"",nf:h.nf||"",four:h.four||"(hors tarif)",code:h.code||"",article:h.des,coul:"",qte:h.qte,commentaire:com,horsTarif:true,motif:typ==="DEF"?"Défaut":"Échantillon",lieu:origine,defaut:typ==="DEF"?effDef():""}));
   lines.sort((a,b)=>(a.four||"zzz").localeCompare(b.four||"zzz")||a.article.localeCompare(b.article));
   return lines;
 }
@@ -326,7 +346,7 @@ $("#validate").onclick=()=>{
   lines.forEach(l=>{h+=`<tr><td>${esc(l.four)}</td><td>${esc(l.article)}</td><td>${l.qte}</td></tr>`;});
   $("#chk_tbl").innerHTML=h;
   const ex=[];const com=$("#comment").value.trim();
-  if(origine&&origine!=="GDD2")ex.push("Origine : "+esc(origine));
+  ex.push("<b>"+(typ==="DEF"?"Défauts : "+esc(effDef()):"Échantillons")+"</b>");ex.push("Lieu : <b>"+esc(origine)+"</b>");
   if(com)ex.push("Commentaire : "+esc(com));
   $("#chk_extra").innerHTML="Agent : <b>"+esc(agent.nom)+"</b>"+(ex.length?" · "+ex.join(" · "):"");
   $("#dlgCheck").showModal();
@@ -349,13 +369,13 @@ async function doSend(){
 function clearDraft(){try{localStorage.removeItem(draftKey());}catch(e){}}
 function download(lines,fname){
   const rows=lines.map(l=>({"Mois":l.mois,"Agent":l.agentNom,"Région":l.region,"N° Fourn.":l.nf,"Domaine / Fournisseur":l.four,
-    "Référence":l.code,"Article":l.article,"Qté prélevée":l.qte,"Commentaire":l.commentaire||""}));
-  if(window.XLSX){const ws=XLSX.utils.json_to_sheet(rows);ws["!cols"]=[{wch:8},{wch:24},{wch:18},{wch:9},{wch:28},{wch:12},{wch:46},{wch:12},{wch:30}];
+    "Référence":l.code,"Article":l.article,"Qté":l.qte,"Type":l.motif||"Échantillon","Lieu":l.lieu||"GDD2","Défaut":l.defaut||"","Commentaire":l.commentaire||""}));
+  if(window.XLSX){const ws=XLSX.utils.json_to_sheet(rows);ws["!cols"]=[{wch:8},{wch:24},{wch:18},{wch:9},{wch:28},{wch:12},{wch:46},{wch:6},{wch:12},{wch:12},{wch:14},{wch:30}];
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Échantillons");XLSX.writeFile(wb,fname);}
   else{const head=Object.keys(rows[0]);const csv=[head.join(";")].concat(rows.map(r=>head.map(h=>'"'+String(r[h]).replace(/"/g,'""')+'"').join(";"))).join("\n");
     const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname.replace(".xlsx",".csv");a.click();}
 }
-function resetForm(){qty={};horsTarif=[];$("#comment").value="";origBase="GDD2";origineAutre.value="";origineOpts.hidden=true;refreshOrigine();render();updateTot();}
+function resetForm(){qty={};horsTarif=[];$("#comment").value="";origBase="GDD2";origineAutre.value="";typ="ECH";defBase="";defAutre.value="";refreshOrigine();render();updateTot();}
 function showSent(bt,refs){$("#ok_title").textContent="Relevé envoyé ✓";
   $("#ok_msg").textContent=`${bt} bouteille(s), ${refs} référence(s) transmises. Yasmina recevra le consolidé en fin de mois. Le relevé a été remis à zéro.`;
   $("#ok_actions").innerHTML="";addBtn("Nouveau relevé","btn-blue",()=>{$("#dlgOK").close();});$("#dlgOK").showModal();}
@@ -367,8 +387,9 @@ function showAutonome(fname,bt,refs){$("#ok_title").textContent="Relevé validé
   $("#ok_actions").innerHTML="";addBtn("Nouveau relevé","btn-ghost",()=>{$("#dlgOK").close();});$("#dlgOK").showModal();}
 function addBtn(t,c,fn){const b=document.createElement("button");b.className="btn "+c;b.style.width="100%";b.textContent=t;b.onclick=fn;$("#ok_actions").appendChild(b);}
 function mailTo(agent,mois){const{bt,refs}=totals();const com=getNote();
-  const s=encodeURIComponent("Échantillons GDD2 – "+agent.nom+" – "+mois);
-  const b=encodeURIComponent("Bonjour Yasmina,\n\nCi-joint le relevé des échantillons prélevés à GDD2 ("+bt+" bouteilles, "+refs+" références)."+(com?"\nCommentaire : "+com:"")+"\nMerci de réclamer les avoirs aux domaines.\n\n(Ne pas oublier de joindre le fichier téléchargé.)\n\n"+agent.nom);
+  const quoi=typ==="DEF"?"Défauts ("+effDef()+")":"Échantillons";
+  const s=encodeURIComponent(quoi+" – "+origine+" – "+agent.nom+" – "+mois);
+  const b=encodeURIComponent("Bonjour Yasmina,\n\nCi-joint le relevé : "+quoi.toLowerCase()+", lieu "+origine+" ("+bt+" bouteilles, "+refs+" références)."+(com?"\nCommentaire : "+com:"")+"\nMerci de réclamer les avoirs aux domaines.\n\n(Ne pas oublier de joindre le fichier téléchargé.)\n\n"+agent.nom);
   location.href="mailto:"+CONFIG.YASMINA_EMAIL+"?subject="+s+"&body="+b;}
 
 
